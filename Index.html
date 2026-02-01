@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شنقيط ماركت 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background: #f9fafb; }
+        .moru-green { background: #006233; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .hidden { display: none !important; }
+        .active-tab { color: #006233 !important; font-weight: 900; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <div id="login-page" class="min-h-screen flex items-center justify-center p-6 bg-white">
+        <div class="w-full max-w-sm text-center">
+            <div class="w-20 h-20 moru-green rounded-3xl mx-auto flex items-center justify-center shadow-xl mb-6 text-white text-3xl font-black italic">SM</div>
+            <h1 class="text-2xl font-black mb-6 text-gray-800">شنقيط ماركت</h1>
+            <div class="space-y-4">
+                <input id="in-phone" type="tel" placeholder="رقم الهاتف" class="w-full p-4 bg-gray-50 rounded-2xl text-center outline-none border">
+                <input id="in-pass" type="password" placeholder="كلمة المرور (للمدير)" class="w-full p-4 bg-gray-50 rounded-2xl text-center outline-none border">
+                <button onclick="login()" class="w-full moru-green text-white py-4 rounded-2xl font-bold shadow-lg">دخول</button>
+                <button onclick="showRegister()" class="text-green-700 font-bold text-sm">إنشاء حساب تاجر جديد</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="register-page" class="hidden min-h-screen flex items-center justify-center p-6 bg-white">
+        <div class="w-full max-w-sm text-center">
+            <h2 class="text-xl font-black mb-6 text-green-900">انضم إلينا كتاجر</h2>
+            <div class="space-y-4">
+                <input id="reg-name" type="text" placeholder="الاسم الكامل" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none">
+                <input id="reg-phone" type="tel" placeholder="رقم الهاتف" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none">
+                <select id="reg-city" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none text-gray-500">
+                    <option value="نواكشوط">نواكشوط</option>
+                    <option value="نواذيبو">نواذيبو</option>
+                </select>
+                <button onclick="submitRegister()" id="reg-btn" class="w-full moru-green text-white py-4 rounded-2xl font-bold">إرسال الطلب</button>
+                <button onclick="showLogin()" class="text-gray-400 text-xs mt-4 block mx-auto">العودة للدخول</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-main" class="hidden">
+        <header class="moru-green text-white p-6 rounded-b-[40px] shadow-lg sticky top-0 z-50">
+            <div class="flex justify-between items-center">
+                <h2 id="u-name" class="font-bold text-sm italic">مرحباً بك</h2>
+                <button onclick="showAdd()" class="bg-white text-green-800 px-4 py-2 rounded-xl text-xs font-bold">+ بضاعة</button>
+            </div>
+        </header>
+
+        <div id="market-section">
+            <div class="p-4 flex gap-2 overflow-x-auto no-scrollbar">
+                <button onclick="filterCat('الكل')" class="bg-green-700 text-white px-5 py-2 rounded-xl text-xs whitespace-nowrap">الكل</button>
+                <button onclick="filterCat('هواتف')" class="bg-white border px-5 py-2 rounded-xl text-xs whitespace-nowrap">هواتف</button>
+                <button onclick="filterCat('ملابس')" class="bg-white border px-5 py-2 rounded-xl text-xs whitespace-nowrap">ملابس</button>
+            </div>
+            <div class="px-4 mb-4">
+                <input type="text" id="search-in" onkeyup="search()" placeholder="ابحث عن بضاعة..." class="w-full p-4 rounded-2xl bg-white border shadow-sm outline-none text-sm">
+            </div>
+            <main id="market-view" class="p-4 space-y-6"></main>
+        </div>
+
+        <div id="profile-section" class="hidden p-6">
+            <div id="admin-stats" class="hidden grid grid-cols-2 gap-4 mb-6 text-center">
+                <div class="bg-green-800 text-white p-4 rounded-3xl">
+                    <p class="text-[10px]">البضائع</p><h4 id="stat-total" class="text-xl font-bold">0</h4>
+                </div>
+                <div class="bg-white border p-4 rounded-3xl">
+                    <p class="text-[10px] text-gray-400">التجار</p><h4 id="stat-users" class="text-xl font-bold">0</h4>
+                </div>
+            </div>
+            <div id="my-stock" class="space-y-4 pb-20"></div>
+            <button onclick="logout()" class="w-full text-red-500 font-bold text-sm mt-10">خروج من الحساب</button>
+        </div>
+
+        <nav class="fixed bottom-6 left-6 right-6 bg-white border flex justify-around py-4 z-50 rounded-[30px] shadow-xl">
+            <button onclick="tab('market')" id="tm" class="active-tab"><i class="fas fa-store text-xl"></i></button>
+            <button onclick="tab('profile')" id="tp" class="text-gray-300"><i class="fas fa-user-circle text-xl"></i></button>
+        </nav>
+    </div>
+
+    <div id="add-modal" class="hidden fixed inset-0 bg-black/80 z-[100] flex items-center p-6 backdrop-blur-sm">
+        <div class="bg-white w-full p-8 rounded-[40px]">
+            <h3 class="font-black text-center mb-6">نشر بضاعة</h3>
+            <input id="n-name" type="text" placeholder="اسم المنتج" class="w-full p-4 bg-gray-50 rounded-2xl mb-3 outline-none border">
+            <input id="n-price" type="number" placeholder="السعر" class="w-full p-4 bg-gray-50 rounded-2xl mb-3 outline-none border">
+            <select id="n-cat" class="w-full p-4 bg-gray-50 rounded-2xl mb-4 border text-gray-400">
+                <option value="هواتف">هواتف</option><option value="ملابس">ملابس</option><option value="أخرى">أخرى</option>
+            </select>
+            <input id="n-file" type="file" accept="image/*" class="w-full mb-6 text-xs">
+            <button id="save-btn" onclick="save()" class="w-full moru-green text-white py-4 rounded-2xl font-bold">نشر الآن</button>
+            <button onclick="hideAdd()" class="w-full mt-4 text-gray-300 text-sm">إلغاء</button>
+        </div>
+    </div>
+
+    <script>
+        const API = "https://sheetdb.io/api/v1/shqmyku9esyil";
+        let user = JSON.parse(localStorage.getItem('sm_user')) || null;
+        let db = [];
+        let base64 = "";
+
+        if(user) start();
+
+        function login() {
+            const p = document.getElementById('in-phone').value;
+            const s = document.getElementById('in-pass').value;
+            if(!p) return alert("أدخل رقم هاتفك");
+            user = { phone: p, isAdmin: (p === "33003405" && s === "admin123") };
+            localStorage.setItem('sm_user', JSON.stringify(user));
+            start();
+        }
+
+        async function submitRegister() {
+            const name = document.getElementById('reg-name').value;
+            const phone = document.getElementById('reg-phone').value;
+            if(!name || !phone) return alert("أكمل البيانات");
+            const btn = document.getElementById('reg-btn');
+            btn.innerText = "جاري الحفظ...";
+            await fetch(API + "?sheet=التجار", {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({data: [{الاسم: name, الهاتف: phone, المدينة: document.getElementById('reg-city').value, التاريخ: new Date().toLocaleDateString()}]})
+            });
+            alert("تم تسجيلك! يمكنك الدخول الآن.");
+            showLogin();
+        }
+
+        function start() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('register-page').classList.add('hidden');
+            document.getElementById('app-main').classList.remove('hidden');
+            document.getElementById('u-name').innerText = "التاجر: " + user.phone;
+            getData();
+        }
+
+        async function getData() {
+            const res = await fetch(API);
+            db = await res.json();
+            render(db);
+            if(user.isAdmin) {
+                document.getElementById('admin-stats').classList.remove('hidden');
+                document.getElementById('stat-total').innerText = db.length;
+                document.getElementById('stat-users').innerText = [...new Set(db.map(i => i.الهاتف))].length;
+            }
+        }
+
+        function render(data) {
+            const market = document.getElementById('market-view');
+            const stock = document.getElementById('my-stock');
+            market.innerHTML = data.slice().reverse().map(i => `
+                <div class="bg-white rounded-3xl overflow-hidden border">
+                    <img src="${i.الصورة}" class="w-full h-64 object-cover">
+                    <div class="p-4 flex justify-between items-center">
+                        <div><h3 class="font-bold text-sm">${i.الاسم}</h3><p class="text-green-700 font-black">${i.السعر} MRU</p></div>
+                        <a href="https://wa.me/222${i.الهاتف}" class="bg-green-600 text-white px-5 py-2 rounded-xl text-xs font-bold">طلب</a>
+                    </div>
+                </div>`).join('');
+            
+            stock.innerHTML = data.filter(i => i.الهاتف === user.phone || user.isAdmin).map(i => `
+                <div class="bg-white p-3 rounded-2xl flex justify-between items-center border">
+                    <div class="flex items-center gap-3"><img src="${i.الصورة}" class="w-10 h-10 rounded-lg object-cover"><span>${i.الاسم}</span></div>
+                    <button onclick="del('${i.الاسم}')" class="text-red-400"><i class="fas fa-trash"></i></button>
+                </div>`).join('');
+        }
+
+        document.getElementById('n-file').addEventListener('change', function(e) {
+            const r = new FileReader();
+            r.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxWidth = 500;
+                    const scale = maxWidth / img.width;
+                    canvas.width = maxWidth; canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    base64 = canvas.toDataURL('image/jpeg', 0.6);
+                };
+                img.src = ev.target.result;
+            };
+            if(e.target.files[0]) r.readAsDataURL(e.target.files[0]);
+        });
+
+        async function save() {
+            const n = document.getElementById('n-name').value;
+            const p = document.getElementById('n-price').value;
+            if(!n || !p || !base64) return alert("أكمل البيانات");
+            const btn = document.getElementById('save-btn');
+            btn.innerText = "جاري النشر..."; btn.disabled = true;
+            await fetch(API, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({data: [{الاسم: n, السعر: p, التصنيف: document.getElementById('n-cat').value, الصورة: base64, الهاتف: user.phone, خصم: "لا"}]})
+            });
+            hideAdd(); getData();
+            btn.innerText = "نشر الآن"; btn.disabled = false;
+        }
+
+        async function del(n) {
+            if(confirm("حذف؟")) { await fetch(`${API}/الاسم/${encodeURIComponent(n)}`, {method:'DELETE'}); getData(); }
+        }
+
+        function search() {
+            const t = document.getElementById('search-in').value.toLowerCase();
+            render(db.filter(i => i.الاسم.toLowerCase().includes(t)));
+        }
+
+        function filterCat(c) {
+            render((c === 'الكل') ? db : db.filter(i => i.التصنيف === c));
+        }
+
+        function tab(t) {
+            document.getElementById('market-section').classList.toggle('hidden', t !== 'market');
+            document.getElementById('profile-section').classList.toggle('hidden', t !== 'profile');
+            document.getElementById('tm').className = (t === 'market') ? 'active-tab' : 'text-gray-300';
+            document.getElementById('tp').className = (t === 'profile') ? 'active-tab' : 'text-gray-300';
+        }
+
+        function showLogin() { document.getElementById('register-page').classList.add('hidden'); document.getElementById('login-page').classList.remove('hidden'); }
+        function showRegister() { document.getElementById('login-page').classList.add('hidden'); document.getElementById('register-page').classList.remove('hidden'); }
+        function showAdd() { document.getElementById('add-modal').classList.remove('hidden'); }
+        function hideAdd() { document.getElementById('add-modal').classList.add('hidden'); }
+        function logout() { localStorage.clear(); location.reload(); }
+    </script>
+</body>
+</html>
